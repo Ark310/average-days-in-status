@@ -9,27 +9,27 @@ from tkinter import filedialog, messagebox, scrolledtext
 from playwright.sync_api import sync_playwright
 
 # ==========================================================
-# CONFIG TO CONFIRM
+# CONFIGURATION — Update these values before running
 # ==========================================================
-LOGIN_URL = "YOUR_TICKET_SYSTEM_URL"          # TODO add login URL
-BASE_REPORT_URL = "YOUR_TICKET_SYSTEM_URL/print_bug.aspx?id="    # TODO add base URL ending just before the 5 digit ID
-USERNAME = "YOUR_USERNAME_HERE"           # TODO add username
-PASSWORD = "samplepassword"           # TODO add password
+LOGIN_URL      = "YOUR_TICKET_SYSTEM_URL"                      # TODO add login URL
+BASE_REPORT_URL = "YOUR_TICKET_SYSTEM_URL/print_bug.aspx?id="  # TODO add base URL ending just before the 5-digit ID
+USERNAME       = "YOUR_USERNAME_HERE"                          # TODO add username
+PASSWORD       = "samplepassword"                          # TODO add password
 
 TIMEOUT = 60_000
 SLOW_MO = 120
 
 # ==========================================================
-# SELECTORS FROM YOUR NEW SCRIPT
+# SELECTORS
 # ==========================================================
 USERNAME_INPUT = "#user"
 PASSWORD_INPUT = "#pw"
-LOGIN_BUTTON = "input.btn"
+LOGIN_BUTTON   = "input.btn"
 REPORT_CONTAINER = "app-bugs-list"
-EXPORT_BUTTON = "button:has(span:text('Export'))"
+EXPORT_BUTTON  = "button:has(span:text('Export'))"
 
 # ==========================================================
-# IMPORTANT PLACEHOLDERS TO CONFIRM
+# PAGE READINESS SELECTORS
 # ==========================================================
 # Use a selector that proves the individual target page is fully loaded
 # before saving to PDF.
@@ -40,7 +40,6 @@ TARGET_PAGE_READY_SELECTOR = ""   # TODO confirm this selector
 POST_LOGIN_READY_SELECTOR = ""    # TODO optional
 
 # Optional extra wait after target page load in milliseconds
-# Use this if the page visually finishes rendering after network is idle.
 EXTRA_RENDER_WAIT_MS = 1500
 
 # PDF settings
@@ -86,11 +85,11 @@ class PdfBatchDownloaderApp(tk.Tk):
         self.geometry("1000x720")
 
         self.status_var = tk.StringVar(value="Ready.")
-        self.ids_var = tk.StringVar()
+        self.ids_var    = tk.StringVar()
         self.folder_var = tk.StringVar()
 
         self.log_file_path = None
-        self.is_running = False
+        self.is_running    = False
 
         self._build_ui()
 
@@ -135,7 +134,7 @@ class PdfBatchDownloaderApp(tk.Tk):
         self.log_box.delete("1.0", tk.END)
 
     def _log(self, message: str):
-        ts = datetime.now().strftime("%Y-%m-%d %I:%M:%S %p")
+        ts   = datetime.now().strftime("%Y-%m-%d %I:%M:%S %p")
         line = f"[{ts}] {message}"
         self.log_box.insert(tk.END, line + "\n")
         self.log_box.see(tk.END)
@@ -158,7 +157,7 @@ class PdfBatchDownloaderApp(tk.Tk):
             return
 
         try:
-            ids = parse_ids(self.ids_var.get())
+            ids    = parse_ids(self.ids_var.get())
             folder = self.folder_var.get().strip()
             ensure_folder(folder)
 
@@ -191,7 +190,6 @@ class PdfBatchDownloaderApp(tk.Tk):
                     slow_mo=SLOW_MO
                 )
 
-                # Fresh context each run which acts like incognito
                 context = browser.new_context(
                     accept_downloads=True,
                     viewport={"width": 1440, "height": 950}
@@ -200,9 +198,7 @@ class PdfBatchDownloaderApp(tk.Tk):
                 page = context.new_page()
                 page.set_default_timeout(TIMEOUT)
 
-                # ==========================================================
                 # LOGIN
-                # ==========================================================
                 self._log("Navigating to login page")
                 self.set_status("Navigating to login page")
                 page.goto(LOGIN_URL, wait_until="domcontentloaded")
@@ -229,7 +225,7 @@ class PdfBatchDownloaderApp(tk.Tk):
 
                 for idx, item_id in enumerate(ids, start=1):
                     target_url = f"{BASE_REPORT_URL}{item_id}"
-                    pdf_path = os.path.join(folder, f"{item_id}.pdf")
+                    pdf_path   = os.path.join(folder, f"{item_id}.pdf")
 
                     self._log("")
                     self._log(f"Starting item {idx} of {total}")
@@ -253,23 +249,23 @@ class PdfBatchDownloaderApp(tk.Tk):
                     self._log(f"Saving PDF for ID {item_id}")
                     self.set_status(f"Saving PDF for ID {item_id}  {idx} of {total}")
 
-                    # Use Chrome DevTools Protocol printToPDF so we can keep browser visible
-                    cdp = context.new_cdp_session(page)
+                    # Use Chrome DevTools Protocol printToPDF to keep browser visible
+                    import base64
+                    cdp      = context.new_cdp_session(page)
                     pdf_data = cdp.send(
                         "Page.printToPDF",
                         {
                             "printBackground": PDF_PRINT_BACKGROUND,
-                            "paperWidth": 8.27 if PDF_FORMAT.upper() == "A4" else 8.5,
+                            "paperWidth":  8.27 if PDF_FORMAT.upper() == "A4" else 8.5,
                             "paperHeight": 11.69 if PDF_FORMAT.upper() == "A4" else 11.0,
-                            "marginTop": 0.4,
+                            "marginTop":    0.4,
                             "marginBottom": 0.4,
-                            "marginLeft": 0.4,
-                            "marginRight": 0.4,
+                            "marginLeft":   0.4,
+                            "marginRight":  0.4,
                             "preferCSSPageSize": True
                         }
                     )
 
-                    import base64
                     pdf_bytes = base64.b64decode(pdf_data["data"])
                     with open(pdf_path, "wb") as f:
                         f.write(pdf_bytes)
@@ -285,14 +281,16 @@ class PdfBatchDownloaderApp(tk.Tk):
                 browser.close()
 
             self.after(0, lambda: messagebox.showinfo("Success", "All PDFs were downloaded successfully."))
+
         except Exception as e:
             err = str(e)
-            tb = traceback.format_exc()
+            tb  = traceback.format_exc()
             self._log("ERROR OCCURRED")
             self._log(err)
             self._log(tb)
             self.set_status("Error occurred")
             self.after(0, lambda: messagebox.showerror("Error", err))
+
         finally:
             self.after(0, self.finish_run)
 
