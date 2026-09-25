@@ -9,12 +9,30 @@ Two small tools for measuring how long tickets sit in one workflow status (here,
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-D97757?logo=anthropic&logoColor=white)
 
+<!-- showcase:banner:start -->
+> 🧭 Part of **Abdul Raqeeb Khatri's portfolio**: [📂 Hub](https://github.com/Ark310/portfolio) · [🌐 Site](https://ark310.github.io) · [💼 Experience](https://github.com/Ark310/experience)
+<!-- showcase:banner:end -->
+
 ## Overview
 
 The team needed to know how long tickets spent in the post-release testing status on average. The support portal (a classic bug-tracker on SQL Server) records every status change as a history post, but has no report for time in a status.
 
 - **The SQL** finds, per ticket, the history post where the status changed *to* the target status and the one where it changed *from* it, with dates and comments. The difference gives days in status, ready to average in Excel.
 - **The PDF downloader** takes a list of ticket IDs and saves each ticket's print view, which includes the full history, as a PDF for review outside the portal.
+
+<!-- showcase:why-impact:start -->
+## 💡 Why I Built It
+
+The team needed to know how long tickets sat in post-release testing, but the portal had no time-in-status report.
+
+## 📈 Impact
+
+- Pulls enter and exit dates straight from the ticket history, ready to average in Excel.
+- Batch-saves ticket print views with full history as PDFs for offline review.
+- Reused the login flow from the watchlist project instead of rewriting it.
+
+`SQL + PDF tool`
+<!-- showcase:why-impact:end -->
 
 ## Features
 
@@ -94,6 +112,14 @@ History note: never under git. Commits were rebuilt from file modification times
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+<!-- showcase:footer:start -->
+---
+
+<p align="center"><a href="https://github.com/Ark310/portfolio">← Back to the portfolio hub</a> · <a href="https://ark310.github.io">Interactive site</a> · <a href="https://github.com/Ark310/experience">Experience</a></p>
+
+**Related projects:** [Weekly Time Reports](https://github.com/Ark310/weekly-time-reports) · [Resource Matrix](https://github.com/Ark310/resource-matrix) · [Support Portal Dashboard Widgets](https://github.com/Ark310/support-portal-dashboard-widgets)
+<!-- showcase:footer:end -->
 
 ## Author
 
